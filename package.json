@@ -1,0 +1,70 @@
+{
+  "name": "controle-de-projetos",
+  "version": "1.2.15",
+  "description": "Controle de Projetos - clientes, laudos, pareceres, recibos e orçamentos",
+  "author": "Controle de Projetos",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "publicar": "electron-builder --win nsis --publish always"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3",
+    "pdfjs-dist": "3.11.174"
+  },
+  "build": {
+    "appId": "br.projetos.controle",
+    "productName": "Controle de Projetos",
+    "files": [
+      "main.js",
+      "preload.js",
+      "ai.js",
+      "pronaf.js",
+      "pronaf-preload.js",
+      "planilha.js",
+      "planilha.vbs",
+      "planilha-pdf.ps1",
+      "app/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "include": "build/installer.nsh"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Akeo691",
+        "repo": "controle-de-projetos",
+        "releaseType": "release"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "recursos/pronaf",
+        "to": "pronaf",
+        "filter": ["Preencher_PRONAF.vbs", "Importar_Base.ps1", "MODELO_dados_cliente.txt", "BASES/BASE_PALMA.PRONAF_A2", "BASES/BASE_CAPIM.PRONAF_A2"]
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9",
+    "pdf-lib": "^1.17.1"
+  },
+  "repository": "https://github.com/Akeo691/controle-de-projetos"
+}

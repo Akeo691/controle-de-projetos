@@ -1,0 +1,26 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('api', {
+  backup: (json) => ipcRenderer.invoke('backup', json),
+  restore: () => ipcRenderer.invoke('restore'),
+  aiStatus: (pv) => ipcRenderer.invoke('ai:status', pv),
+  aiGetKey: (pv) => ipcRenderer.invoke('ai:getKey', pv),
+  aiSetKey: (k, pv) => ipcRenderer.invoke('ai:setKey', k, pv),
+  aiAsk: (o) => ipcRenderer.invoke('ai:ask', o),
+  aiUso: () => ipcRenderer.invoke('ai:uso'),
+  projGet: () => ipcRenderer.invoke('proj:get'),
+  projSet: (p) => ipcRenderer.invoke('proj:set', p),
+  aiUsoAtualiza: (m) => ipcRenderer.invoke('ai:usoAtualiza', m),
+  onUpdate: (f) => ipcRenderer.on('update', (e, o) => f(o)),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  version: () => ipcRenderer.invoke('update:version'),
+  onNav: (f) => ipcRenderer.on('nav', (e, n) => f(n)),
+  savePdf: (o) => ipcRenderer.invoke('pdf:save', o),
+  savePdfAll: (o) => ipcRenderer.invoke('pdf:saveAll', o),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  abrirPastaBackup: () => ipcRenderer.invoke('app:pastaBackup'),
+  abrirSite: (k) => ipcRenderer.invoke('app:abrirSite', k),
+  lerPlanilha: () => ipcRenderer.invoke('planilha:ler'),
+  pdfPlanilha: (o) => ipcRenderer.invoke('planilha:pdf', o),
+  onPlanilhaPronto: (f) => ipcRenderer.on('planilha:pronto', (e, o) => f(o)),
+  onPlanilhaProgresso: (f) => ipcRenderer.on('planilha:progresso', (e, o) => f(o))
+});
