@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('api', {
   onUpdate: (f) => ipcRenderer.on('update', (e, o) => f(o)),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   version: () => ipcRenderer.invoke('update:version'),
+  agendaAvisos: (l) => ipcRenderer.invoke('agenda:avisos', l),
+  onAgendaAbrir: (f) => ipcRenderer.on('agenda:abrir', (e, o) => f(o)),
   onNav: (f) => ipcRenderer.on('nav', (e, n) => f(n)),
   savePdf: (o) => ipcRenderer.invoke('pdf:save', o),
   savePdfAll: (o) => ipcRenderer.invoke('pdf:saveAll', o),

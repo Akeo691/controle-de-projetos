@@ -3,6 +3,7 @@ const path = require('path'), fs = require('fs');
 const { askClaude, askGroq, GROQ, registraUso, lerUso, pingGroq } = require('./ai');
 const pronaf = require('./pronaf');
 const planilha = require('./planilha');
+app.commandLine.appendSwitch('lang', 'pt-BR');  // datas dos campos de data em dia/mês/ano, mesmo num Windows em inglês
 let win = null;
 const pasta = () => path.join(app.getPath('documents'), 'ControleProjetos');
 const keyFile = (pv) => path.join(app.getPath('userData'), pv === 'groq' ? 'ai-key-groq.bin' : 'ai-key.bin');
@@ -16,6 +17,39 @@ function criar() {
 }
 if (process.platform === 'win32') app.setAppUserModelId('br.projetos.controle');  // necessário para as notificações do Windows
 app.whenReady().then(() => { criar(); iniciarUpdate(); });
+// Agenda de prazos: o index.html calcula os prazos e manda a lista; aqui sai o aviso do Windows (toast).
+// Clicar no aviso (ou no botão "Abrir cliente") traz o programa para a frente e abre o cliente (ou a agenda).
+const avisosVivos = [];  // guarda os avisos: se o Windows os "esquecer", o clique se perde
+const xmlEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[m]));
+function abrirNoApp(id, agenda) {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore(); win.show(); win.focus();
+  try { win.webContents.send('agenda:abrir', agenda ? { agenda: true } : { id }); } catch (e) {}
+}
+function avisoPrazo(o) {
+  const { Notification } = require('electron'); if (!Notification.isSupported()) return;
+  const id = typeof o.id === 'string' && /^[\w-]{1,64}$/.test(o.id) ? o.id : null, agenda = !id;
+  const titulo = String(o.titulo || 'Prazo').slice(0, 120), corpo = String(o.corpo || '').slice(0, 400);
+  const icon = path.join(__dirname, 'app', 'icon.png');
+  const abre = () => abrirNoApp(id, agenda);
+  const guarda = (n) => { avisosVivos.push(n); if (avisosVivos.length > 30) avisosVivos.shift(); n.on('click', abre); n.show(); };
+  const simples = () => guarda(new Notification({ title: titulo, body: corpo + (id ? '\nClique para abrir o cliente.' : ''), icon }));
+  if (process.platform !== 'win32') return simples();
+  // Windows: toast com o botão "Abrir cliente" (toastXml). Se o Windows recusar o XML, cai para o aviso simples.
+  const linhas = corpo.split('\n').slice(0, 4).map((l) => '<text>' + xmlEsc(l) + '</text>').join('');
+  const xml = '<toast activationType="foreground" launch="abrir"><visual><binding template="ToastGeneric"><text>' + xmlEsc(titulo) + '</text>' + linhas + '</binding></visual>' +
+    '<actions><action content="' + (id ? 'Abrir cliente' : 'Abrir agenda') + '" arguments="abrir" activationType="foreground"/></actions></toast>';
+  try {
+    const n = new Notification({ toastXml: xml });
+    n.on('failed', () => { try { simples(); } catch (e) {} });
+    guarda(n);
+  } catch (e) { simples(); }
+}
+ipcMain.handle('agenda:avisos', (e, lista) => {
+  if (!Array.isArray(lista)) return 0;
+  let n = 0; for (const o of lista.slice(0, 6)) { if (!o || typeof o !== 'object') continue; try { avisoPrazo(o); n++; } catch (x) {} }
+  return n;
+});
 // atualização automática (GitHub Releases): avisa dentro do programa quando há versão nova
 let updater = null;
 function avisar(o) { try { if (win && !win.isDestroyed()) win.webContents.send('update', o); } catch (e) {} }
