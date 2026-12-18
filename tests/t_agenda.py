@@ -25,7 +25,7 @@ def chk(nome, cond, info=''):
     print(('✔ ' if cond else '✘ ') + nome + (' → ' + str(info) if info != '' else ''))
     ok = ok and bool(cond)
 with sync_playwright() as p:
-    b = p.chromium.launch(**({'executable_path': os.environ['CHROMIUM']} if os.environ.get('CHROMIUM') else {})); ctx = b.new_context(viewport={'width': 1360, 'height': 900}, locale='pt-BR', timezone_id='America/Maceio')
+    b = p.chromium.launch(args=['--lang=pt-BR'], **({'executable_path': os.environ['CHROMIUM']} if os.environ.get('CHROMIUM') else {})); ctx = b.new_context(viewport={'width': 1360, 'height': 900}, locale='pt-BR', timezone_id='America/Maceio')
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: d.accept())
     pg.clock.install(time='2026-12-18T10:00:00')
     pg.add_init_script(MOCK)
@@ -73,6 +73,7 @@ with sync_playwright() as p:
     ev("agf='todos';render()")
     pg.click('.agr >> nth=0'); pg.wait_for_timeout(150)
     chk('clique na linha abre o cliente (aba Prazos)', ev('sel') in ('cliA', 'cliB') and ev('tab') == 'prazos' and ev('agv') == False)
+    chk('aba Prazos mostra a data por extenso (dd/mm/aaaa), sem ambiguidade', 'qua, 10/06/2026' in pg.inner_text('#det') or 'seg, 31/08/2026' in pg.inner_text('#det'))
     pg.screenshot(path=SHOTS + '/04_prazos_cliente.png')
     pg.click('#nvb'); pg.wait_for_timeout(150)
     chk('botão ◀ volta para a agenda', ev('agv') == True and ev('sel') is None)

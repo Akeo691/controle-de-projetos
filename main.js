@@ -3,6 +3,7 @@ const path = require('path'), fs = require('fs');
 const { askClaude, askGroq, GROQ, registraUso, lerUso, pingGroq } = require('./ai');
 const pronaf = require('./pronaf');
 const planilha = require('./planilha');
+app.commandLine.appendSwitch('lang', 'pt-BR');  // datas dos campos de data em dia/mês/ano, mesmo num Windows em inglês
 let win = null;
 const pasta = () => path.join(app.getPath('documents'), 'ControleProjetos');
 const keyFile = (pv) => path.join(app.getPath('userData'), pv === 'groq' ? 'ai-key-groq.bin' : 'ai-key.bin');
